@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static moneda %}
 {% block titulo %}{{ comercio.nombre }}{% endblock %}
 {% block clase %}con-barra{% endblock %}
 {% block contenido %}
@@ -10,7 +10,7 @@
   </header>
 
   {% if form.productos %}
-  <form method="post" id="pedido" novalidate>
+  <form method="post" id="pedido" novalidate{% if comercio.tasa_bs %} data-tasa="{{ comercio.tasa_bs|stringformat:"s" }}"{% endif %}>
     {% csrf_token %}
     {% if form.errors %}
       <div class="aviso error" role="alert">
@@ -24,7 +24,7 @@
           {% if producto.foto %}<img src="{{ producto.foto.url }}" alt="" width="64" height="64" loading="lazy">{% endif %}
           <div class="producto-texto">
             <label for="{{ campo.id_for_label }}">{{ producto.nombre }}</label>
-            <span class="precio">${{ producto.precio|stringformat:".2f" }}</span>
+            <span class="precio">${{ producto.precio|stringformat:".2f" }}{% if comercio.tasa_bs %} · {{ producto.precio|en_bs:comercio.tasa_bs }}{% endif %}</span>
             {% for error in campo.errors %}<span class="error-campo">{{ error }}</span>{% endfor %}
           </div>
           <div class="cantidad">
@@ -41,7 +41,7 @@
     {% include 'campo.html' with campo=form.telefono %}
 
     <div class="barra">
-      <span>Total <strong id="total"></strong></span>
+      <div>Total <strong id="total"></strong><span class="total-bs" id="total-bs"></span></div>
       <button class="boton">Confirmar pedido</button>
     </div>
   </form>

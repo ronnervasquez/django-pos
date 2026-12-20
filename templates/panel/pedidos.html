@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load moneda %}
 {% block titulo %}Pedidos · {{ comercio.nombre }}{% endblock %}
 {% block head %}<meta http-equiv="refresh" content="30">{% endblock %}
 {% block contenido %}
@@ -24,7 +25,7 @@
         <ul class="items">
           {% for item in pedido.items.all %}<li>{{ item.cantidad }} × {{ item.nombre }}</li>{% endfor %}
         </ul>
-        <p><strong>${{ pedido.total|stringformat:".2f" }}</strong></p>
+        <p><strong>${{ pedido.total|stringformat:".2f" }}</strong>{% if pedido.tasa_bs %} · {{ pedido.total|en_bs:pedido.tasa_bs }}{% endif %}</p>
         <form method="post" action="{% url 'panel:cambiar-estado' pedido.numero %}" class="acciones">
           {% csrf_token %}
           <input type="hidden" name="volver" value="{{ request.get_full_path }}">

@@ -93,3 +93,24 @@ class PanelProductosTests(TestCase):
             self.assertRedirects(self.guardar(f'{self.arepa.pk}/', foto=foto), '/panel/productos/')
             self.arepa.refresh_from_db()
             self.assertContains(self.client.get('/c/norte/'), self.arepa.foto.url)
+
+    def test_configura_la_tasa_solo_de_su_comercio(self):
+        respuesta = self.client.post('/panel/productos/', {'tasa_bs': '300.5'})
+        self.assertRedirects(respuesta, '/panel/productos/')
+        self.norte.refresh_from_db()
+        self.sur.refresh_from_db()
+        self.assertEqual(self.norte.tasa_bs, Decimal('300.5'))
+        self.assertIsNone(self.sur.tasa_bs)
+        self.assertContains(self.client.get('/c/norte/'), 'Bs 1.352,25')
+        self.assertNotContains(self.client.get('/c/sur/'), 'Bs ')
+
+        self.client.post('/panel/productos/', {'tasa_bs': ''})
+        self.assertNotContains(self.client.get('/c/norte/'), 'Bs ')
+
+    def test_rechaza_tasas_no_validas(self):
+        for tasa in ['0', '-5', 'abc']:
+            with self.subTest(tasa=tasa):
+                respuesta = self.client.post('/panel/productos/', {'tasa_bs': tasa})
+                self.assertTrue(respuesta.context['form_tasa'].errors)
+        self.norte.refresh_from_db()
+        self.assertIsNone(self.norte.tasa_bs)

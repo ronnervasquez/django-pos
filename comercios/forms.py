@@ -1,8 +1,14 @@
 from django import forms
 
-from .models import Producto
+from .models import Comercio, Producto
 
 FOTO_MAXIMA_MB = 5
+
+
+class TasaForm(forms.ModelForm):
+    class Meta:
+        model = Comercio
+        fields = ['tasa_bs']
 
 
 class ProductoForm(forms.ModelForm):

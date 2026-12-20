@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load moneda %}
 {% block titulo %}Pedido {{ pedido.numero }}{% endblock %}
 {% block head %}
   <meta name="robots" content="noindex">
@@ -30,6 +31,9 @@
       <tr><td>{{ item.cantidad }} × {{ item.nombre }}</td><td>${{ item.subtotal|stringformat:".2f" }}</td></tr>
     {% endfor %}
     <tr class="suma"><td>Total</td><td>${{ pedido.total|stringformat:".2f" }}</td></tr>
+    {% if pedido.tasa_bs %}
+      <tr><td>Total en bolívares</td><td>{{ pedido.total|en_bs:pedido.tasa_bs }}</td></tr>
+    {% endif %}
   </table>
   <p><a href="{% url 'cliente:menu' comercio.slug %}">Hacer otro pedido</a></p>
 </main>

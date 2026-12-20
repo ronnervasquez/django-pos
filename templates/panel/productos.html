@@ -1,9 +1,17 @@
 {% extends 'base.html' %}
+{% load moneda %}
 {% block titulo %}Productos · {{ comercio.nombre }}{% endblock %}
 {% block contenido %}
 <main class="hoja ancha">
   {% include 'panel/cabecera.html' with seccion='productos' %}
   {% for mensaje in messages %}<p class="aviso ok" role="status">{{ mensaje }}</p>{% endfor %}
+
+  <form method="post" class="tasa">
+    {% csrf_token %}
+    {% include 'campo.html' with campo=form_tasa.tasa_bs %}
+    <button class="boton secundario">Guardar tasa</button>
+    <p class="tenue">{{ form_tasa.tasa_bs.help_text }}</p>
+  </form>
 
   <p><a class="boton enlace" href="{% url 'productos:nuevo' %}">Agregar producto</a></p>
   <ul class="lista">
@@ -12,7 +20,7 @@
         {% if producto.foto %}<img src="{{ producto.foto.url }}" alt="" width="64" height="64" loading="lazy">{% endif %}
         <div class="producto-texto">
           <strong>{{ producto.nombre }}</strong>
-          <span class="precio">${{ producto.precio|stringformat:".2f" }}</span>
+          <span class="precio">${{ producto.precio|stringformat:".2f" }}{% if comercio.tasa_bs %} · {{ producto.precio|en_bs:comercio.tasa_bs }}{% endif %}</span>
         </div>
         <span class="etiqueta {% if producto.disponible %}ok{% else %}pendiente{% endif %}">{% if producto.disponible %}Disponible{% else %}No disponible{% endif %}</span>
         <a href="{% url 'productos:editar' producto.pk %}" aria-label="Editar {{ producto.nombre }}">Editar</a>

@@ -5,7 +5,7 @@ from .models import Comercio, Producto
 
 @admin.register(Comercio)
 class ComercioAdmin(admin.ModelAdmin):
-    list_display = ['nombre', 'slug', 'activo']
+    list_display = ['nombre', 'slug', 'tasa_bs', 'activo']
     prepopulated_fields = {'slug': ['nombre']}
 
 

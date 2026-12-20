@@ -36,6 +36,10 @@ class Pedido(models.Model):
     telefono = models.CharField('teléfono', max_length=20)
     estado = models.CharField(max_length=20, choices=Estado, default=Estado.RECIBIDO)
     total = models.DecimalField('total (USD)', max_digits=10, decimal_places=2)
+    tasa_bs = models.DecimalField(
+        'tasa (Bs por USD)', max_digits=12, decimal_places=4, null=True, blank=True,
+        help_text='Tasa del comercio al hacer el pedido. Solo informativa: se cobra en USD.',
+    )
     pagado = models.BooleanField(default=False)
     creado_en = models.DateTimeField(auto_now_add=True)
 

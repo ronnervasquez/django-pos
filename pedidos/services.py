@@ -15,6 +15,7 @@ def crear_pedido(*, comercio, nombre_cliente, telefono, lineas):
         comercio=comercio,
         nombre_cliente=nombre_cliente,
         telefono=telefono,
+        tasa_bs=comercio.tasa_bs,
         total=sum(producto.precio * cantidad for producto, cantidad in lineas),
     )
     ItemPedido.objects.bulk_create(

@@ -18,7 +18,7 @@ class PedidoAdmin(admin.ModelAdmin):
     list_display = ['numero', 'comercio', 'nombre_cliente', 'total', 'estado', 'pagado', 'creado_en']
     list_filter = ['comercio', 'estado', 'pagado']
     search_fields = ['numero', 'nombre_cliente', 'telefono']
-    readonly_fields = ['numero', 'comercio', 'total', 'pagado', 'creado_en']
+    readonly_fields = ['numero', 'comercio', 'total', 'tasa_bs', 'pagado', 'creado_en']
     inlines = [ItemPedidoInline]
 
     def has_add_permission(self, request):

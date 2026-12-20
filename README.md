@@ -51,7 +51,7 @@ Si ya tienes PostgreSQL, omite Docker y ajusta las variables `POSTGRES_*`. El us
 | Burger Norte | http://127.0.0.1:8000/c/burger-norte/ | `burger` |
 
 1. Haz un pedido desde un menú y copia su número.
-2. Entra en http://127.0.0.1:8000/panel/ con el usuario del comercio y cambia el estado. En **Productos** puedes agregar y editar los del comercio.
+2. Entra en http://127.0.0.1:8000/panel/ con el usuario del comercio y cambia el estado. En **Productos** puedes agregar y editar los del comercio, y fijar su tasa para mostrar también los precios en bolívares.
 3. En la página del pedido, abre **Simular pago (demo)**. Puedes cambiar la referencia y el monto, o enviar una firma inválida, y ver la respuesta del sistema. Esta pantalla solo existe con `DJANGO_DEBUG=1`.
 
 También puedes enviar el aviso por HTTP desde la terminal, con el servidor en marcha y tu número de pedido:
@@ -108,6 +108,7 @@ Las reglas de escritura están en `services.py` y las consultas reutilizables en
 - **Número de pedido aleatorio:** el cliente no tiene cuenta, así que un número correlativo permitiría ver pedidos de otras personas.
 - **Pagos sin duplicados:** el pedido se bloquea durante el registro, y la base de datos exige una referencia única y un solo pago por pedido.
 - **Precios guardados en el pedido:** cambiar el menú no altera pedidos anteriores. El total siempre se calcula en el servidor.
+- **Bolívares solo como referencia:** los precios y el pago son en USD. Cada comercio fija su tasa y cada pedido guarda la del momento, así que actualizarla no altera pedidos anteriores.
 - **Pago y estado independientes:** el comercio ve si un pedido está pagado, pero el sistema no le impide prepararlo antes.
 
 ## Variables de entorno

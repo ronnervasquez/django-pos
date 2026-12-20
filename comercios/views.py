@@ -1,16 +1,26 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_http_methods
 
-from .forms import ProductoForm
+from .forms import ProductoForm, TasaForm
 from .permisos import comercio_requerido
 
 
-@require_GET
+@require_http_methods(['GET', 'POST'])
 @comercio_requerido
 def lista(request):
+    """Lista los productos y, al enviar el formulario, actualiza la tasa del comercio."""
+    form = TasaForm(
+        request.POST if request.method == 'POST' else None, instance=request.comercio,
+    )
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'Tasa actualizada.')
+        return redirect('productos:lista')
     return render(request, 'panel/productos.html', {
-        'comercio': request.comercio, 'productos': request.comercio.productos.all(),
+        'comercio': request.comercio,
+        'productos': request.comercio.productos.all(),
+        'form_tasa': form,
     })
 
 

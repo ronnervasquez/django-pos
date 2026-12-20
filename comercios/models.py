@@ -8,6 +8,11 @@ class Comercio(models.Model):
     nombre = models.CharField(max_length=120)
     slug = models.SlugField(unique=True, help_text='Identifica el menú público: /c/slug/')
     activo = models.BooleanField(default=True)
+    tasa_bs = models.DecimalField(
+        'tasa (Bs por USD)', max_digits=12, decimal_places=4, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0.0001'))],
+        help_text='Déjala vacía para mostrar los precios solo en USD.',
+    )
 
     class Meta:
         ordering = ['nombre']

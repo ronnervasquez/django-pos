@@ -73,6 +73,14 @@ class ClienteTests(BaseTests):
         item = pedido.items.get()
         self.assertEqual((item.nombre, item.precio_unitario), ('Arepa', Decimal('4.50')))
 
+    def test_cambiar_la_tasa_no_altera_pedidos_anteriores(self):
+        self.norte.tasa_bs = Decimal('100')
+        self.norte.save()
+        pedido = self.pedido_de(self.norte, self.arepa)
+        self.norte.tasa_bs = Decimal('200')
+        self.norte.save()
+        self.assertContains(self.client.get(pedido.get_absolute_url()), 'Bs 450,00')
+
     def test_consulta_por_numero_solo_en_su_comercio(self):
         pedido = self.pedido_de(self.norte, self.arepa)
         respuesta = self.client.get('/c/norte/pedido/', {'numero': f' {pedido.numero.lower()} '})
