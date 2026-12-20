@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titulo %}Pedido {{ pedido.numero }}{% endblock %}
+{% block head %}
+  <meta name="robots" content="noindex">
+  {% if pedido.estado != 'entregado' or not pedido.pagado %}<meta http-equiv="refresh" content="15">{% endif %}
+{% endblock %}
+{% block contenido %}
+<main class="hoja">
+  <p>{{ comercio.nombre }}</p>
+  <h1>Pedido <span class="numero">{{ pedido.numero }}</span></h1>
+  <p>Gracias, {{ pedido.nombre_cliente }}. Guarda este número para consultar tu pedido.</p>
+
+  <p class="aviso {% if pedido.pagado %}ok{% else %}pendiente{% endif %}">
+    {% if pedido.pagado %}Pago confirmado{% else %}Pago pendiente de confirmación{% endif %}
+  </p>
+
+  {% if puede_simular_pago %}
+    <p><a href="{% url 'pagos-simular' pedido.numero %}">Simular pago (demo)</a></p>
+  {% endif %}
+
+  <ol class="pasos">
+    {% for estado in estados %}
+      <li {% if estado == pedido.estado %}class="actual" aria-current="step"{% endif %}>{{ estado.label }}</li>
+    {% endfor %}
+  </ol>
+
+  <h2>Resumen</h2>
+  <table class="resumen">
+    {% for item in pedido.items.all %}
+      <tr><td>{{ item.cantidad }} × {{ item.nombre }}</td><td>${{ item.subtotal|stringformat:".2f" }}</td></tr>
+    {% endfor %}
+    <tr class="suma"><td>Total</td><td>${{ pedido.total|stringformat:".2f" }}</td></tr>
+  </table>
+  <p><a href="{% url 'cliente:menu' comercio.slug %}">Hacer otro pedido</a></p>
+</main>
+{% endblock %}

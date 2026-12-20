@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block titulo %}Productos · {{ comercio.nombre }}{% endblock %}
+{% block contenido %}
+<main class="hoja ancha">
+  {% include 'panel/cabecera.html' with seccion='productos' %}
+  {% for mensaje in messages %}<p class="aviso ok" role="status">{{ mensaje }}</p>{% endfor %}
+
+  <p><a class="boton enlace" href="{% url 'productos:nuevo' %}">Agregar producto</a></p>
+  <ul class="lista">
+    {% for producto in productos %}
+      <li class="producto">
+        {% if producto.foto %}<img src="{{ producto.foto.url }}" alt="" width="64" height="64" loading="lazy">{% endif %}
+        <div class="producto-texto">
+          <strong>{{ producto.nombre }}</strong>
+          <span class="precio">${{ producto.precio|stringformat:".2f" }}</span>
+        </div>
+        <span class="etiqueta {% if producto.disponible %}ok{% else %}pendiente{% endif %}">{% if producto.disponible %}Disponible{% else %}No disponible{% endif %}</span>
+        <a href="{% url 'productos:editar' producto.pk %}" aria-label="Editar {{ producto.nombre }}">Editar</a>
+      </li>
+    {% empty %}
+      <li class="vacio">Todavía no tienes productos.</li>
+    {% endfor %}
+  </ul>
+  <p><a href="{% url 'cliente:menu' comercio.slug %}">Ver el menú como cliente</a></p>
+</main>
+{% endblock %}

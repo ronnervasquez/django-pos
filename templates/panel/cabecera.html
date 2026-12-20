@@ -1,0 +1,10 @@
+<header class="cabecera">
+  <h1>{{ comercio.nombre }}</h1>
+  <nav class="secciones" aria-label="Secciones">
+    <a href="{% url 'panel:pedidos' %}" {% if seccion == 'pedidos' %}aria-current="page"{% endif %}>Pedidos</a>
+    <a href="{% url 'productos:lista' %}" {% if seccion == 'productos' %}aria-current="page"{% endif %}>Productos</a>
+  </nav>
+  <form method="post" action="{% url 'panel:logout' %}">{% csrf_token %}
+    <button class="boton secundario">Salir</button>
+  </form>
+</header>

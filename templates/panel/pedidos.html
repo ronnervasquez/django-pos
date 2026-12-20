@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block titulo %}Pedidos · {{ comercio.nombre }}{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="30">{% endblock %}
+{% block contenido %}
+<main class="hoja ancha">
+  {% include 'panel/cabecera.html' with seccion='pedidos' %}
+
+  <nav class="filtros" aria-label="Filtrar por estado">
+    <a href="{% url 'panel:pedidos' %}" {% if not estado_actual %}aria-current="page"{% endif %}>Activos</a>
+    {% for estado in estados %}
+      <a href="?estado={{ estado.value }}" {% if estado == estado_actual %}aria-current="page"{% endif %}>{{ estado.label }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="tarjetas">
+    {% for pedido in pagina %}
+      <article class="tarjeta">
+        <header>
+          <h2 class="numero">{{ pedido.numero }}</h2>
+          <span class="etiqueta {% if pedido.pagado %}ok{% else %}pendiente{% endif %}">{% if pedido.pagado %}Pagado{% else %}Pago pendiente{% endif %}</span>
+        </header>
+        <p>{{ pedido.nombre_cliente }} · <a href="tel:{{ pedido.telefono }}">{{ pedido.telefono }}</a></p>
+        <p class="tenue">{{ pedido.get_estado_display }} · hace {{ pedido.creado_en|timesince }}</p>
+        <ul class="items">
+          {% for item in pedido.items.all %}<li>{{ item.cantidad }} × {{ item.nombre }}</li>{% endfor %}
+        </ul>
+        <p><strong>${{ pedido.total|stringformat:".2f" }}</strong></p>
+        <form method="post" action="{% url 'panel:cambiar-estado' pedido.numero %}" class="acciones">
+          {% csrf_token %}
+          <input type="hidden" name="volver" value="{{ request.get_full_path }}">
+          {% with siguiente=pedido.estado_siguiente anterior=pedido.estado_anterior %}
+            {% if siguiente %}<button class="boton" name="estado" value="{{ siguiente.value }}">Pasar a {{ siguiente.label|lower }}</button>{% endif %}
+            {% if anterior %}<button class="boton secundario" name="estado" value="{{ anterior.value }}">Volver a {{ anterior.label|lower }}</button>{% endif %}
+          {% endwith %}
+        </form>
+      </article>
+    {% empty %}
+      <p class="vacio">No hay pedidos aquí.</p>
+    {% endfor %}
+  </div>
+
+  {% if pagina.paginator.num_pages > 1 %}
+    <nav class="filtros" aria-label="Páginas">
+      {% if pagina.has_previous %}<a href="?estado={{ estado_actual }}&amp;pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+      <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+      {% if pagina.has_next %}<a href="?estado={{ estado_actual }}&amp;pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+    </nav>
+  {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block titulo %}Pasarela simulada{% endblock %}
+{% block contenido %}
+<main class="hoja">
+  <h1>Pasarela simulada</h1>
+  <p>Envía el aviso de pago del pedido <span class="numero">{{ pedido.numero }}</span>, con un total de ${{ pedido.total|stringformat:".2f" }}. Esta pantalla solo existe en modo desarrollo.</p>
+  <p class="aviso {% if pedido.pagado %}ok{% else %}pendiente{% endif %}">
+    {% if pedido.pagado %}El pedido está pagado{% else %}El pedido está pendiente de pago{% endif %}
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    {% include 'campo.html' with campo=form.referencia %}
+    {% include 'campo.html' with campo=form.monto %}
+    <p><label>{{ form.firma_invalida }} {{ form.firma_invalida.label }}</label></p>
+    <button class="boton">Enviar aviso de pago</button>
+  </form>
+
+  {% if status %}
+    <section aria-live="polite">
+      <h2>Respuesta <span class="etiqueta {% if status == 200 %}ok{% else %}error{% endif %}">{{ status }}</span></h2>
+      <pre class="codigo">{{ respuesta }}</pre>
+      <h2>Aviso enviado</h2>
+      <pre class="codigo">X-Firma: {{ firma }}
+
+{{ cuerpo }}</pre>
+      {% if status == 200 %}<p>Envía otra vez el mismo aviso para comprobar que no se duplica el pago.</p>{% endif %}
+    </section>
+  {% endif %}
+
+  <p><a href="{{ pedido.get_absolute_url }}">Volver al pedido</a></p>
+</main>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block titulo %}{% if es_nuevo %}Agregar{% else %}Editar{% endif %} producto · {{ comercio.nombre }}{% endblock %}
+{% block contenido %}
+<main class="hoja">
+  <h1>{% if es_nuevo %}Agregar producto{% else %}Editar producto{% endif %}</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<p class="aviso error" role="alert">{{ error }}</p>{% endfor %}
+    {% include 'campo.html' with campo=form.nombre %}
+    {% include 'campo.html' with campo=form.precio %}
+    {% include 'campo.html' with campo=form.foto %}
+    <p><label>{{ form.disponible }} {{ form.disponible.label }}</label></p>
+    <button class="boton">Guardar</button>
+  </form>
+  <p><a href="{% url 'productos:lista' %}">Volver a productos</a></p>
+</main>
+{% endblock %}

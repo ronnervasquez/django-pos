@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block titulo %}{{ comercio.nombre }}{% endblock %}
+{% block clase %}con-barra{% endblock %}
+{% block contenido %}
+<main class="hoja">
+  <header class="cabecera">
+    <h1>{{ comercio.nombre }}</h1>
+    <a href="{% url 'cliente:buscar' comercio.slug %}">Consultar un pedido</a>
+  </header>
+
+  {% if form.productos %}
+  <form method="post" id="pedido" novalidate>
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="aviso error" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% empty %}<p>Revisa los campos marcados.</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    <ul class="lista">
+      {% for producto, campo in form.menu %}
+        <li class="producto">
+          {% if producto.foto %}<img src="{{ producto.foto.url }}" alt="" width="64" height="64" loading="lazy">{% endif %}
+          <div class="producto-texto">
+            <label for="{{ campo.id_for_label }}">{{ producto.nombre }}</label>
+            <span class="precio">${{ producto.precio|stringformat:".2f" }}</span>
+            {% for error in campo.errors %}<span class="error-campo">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="cantidad">
+            <button type="button" data-paso="-1" aria-label="Quitar {{ producto.nombre }}" hidden>−</button>
+            {{ campo }}
+            <button type="button" data-paso="1" aria-label="Agregar {{ producto.nombre }}" hidden>+</button>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <h2>Tus datos</h2>
+    {% include 'campo.html' with campo=form.nombre_cliente %}
+    {% include 'campo.html' with campo=form.telefono %}
+
+    <div class="barra">
+      <span>Total <strong id="total"></strong></span>
+      <button class="boton">Confirmar pedido</button>
+    </div>
+  </form>
+  <script src="{% static 'menu.js' %}" defer></script>
+  {% else %}
+    <p class="vacio">Este comercio no tiene productos disponibles ahora.</p>
+  {% endif %}
+</main>
+{% endblock %}

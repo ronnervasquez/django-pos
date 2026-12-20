@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block contenido %}
+<main class="hoja">
+  <h1>¿Dónde quieres pedir?</h1>
+  <ul class="lista">
+    {% for comercio in comercios %}
+      <li><a class="fila-enlace" href="{% url 'cliente:menu' comercio.slug %}">{{ comercio.nombre }}</a></li>
+    {% empty %}
+      <li class="vacio">Todavía no hay comercios.</li>
+    {% endfor %}
+  </ul>
+  <p><a href="{% url 'panel:pedidos' %}">Entrar al panel del comercio</a></p>
+</main>
+{% endblock %}

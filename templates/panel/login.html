@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titulo %}Entrar al panel{% endblock %}
+{% block contenido %}
+<main class="hoja">
+  <h1>Panel del comercio</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<p class="aviso error" role="alert">{{ error }}</p>{% endfor %}
+    {% include 'campo.html' with campo=form.username %}
+    {% include 'campo.html' with campo=form.password %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="boton">Entrar</button>
+  </form>
+</main>
+{% endblock %}
